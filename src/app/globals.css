@@ -1,8 +1,51 @@
 @import "tailwindcss";
 
+/* Mode sombre piloté par la classe sur <html> (voir ThemeProvider) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Thème clair (défaut) — surcharger avec html.dark pour le mode sombre */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Fond chaud façon papier / galerie — plus luxueux que le gris froid */
+  --background: #f7f4f0;
+  --foreground: #141210;
+  --muted: #6b6560;
+  --card: rgba(255, 255, 255, 0.72);
+  --card-border: rgba(28, 25, 23, 0.07);
+  --accent: #f61500;
+  --accent-bright: #e63d2e;
+  --accent-hover: #b01000;
+  --accent-muted: rgba(246, 21, 0, 0.09);
+  --accent-glow: rgba(180, 32, 24, 0.22);
+  --ring: rgba(246, 21, 0, 0.28);
+  --danger: #c41e1e;
+  --success: #1d4ed8;
+  --surface-elevated: rgba(255, 255, 255, 0.94);
+  --lux-highlight: rgba(255, 252, 248, 0.85);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #0c0b0e;
+  --foreground: #f6f3ef;
+  --muted: #9c958c;
+  --card: rgba(22, 20, 24, 0.72);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --accent: #e84a3a;
+  --accent-bright: #f06b5c;
+  --accent-hover: #ff6b5c;
+  --accent-muted: rgba(232, 74, 58, 0.12);
+  --accent-glow: rgba(232, 74, 58, 0.2);
+  --ring: rgba(232, 74, 58, 0.35);
+  --danger: #f87171;
+  --success: #7cb4ff;
+  --surface-elevated: rgba(26, 24, 28, 0.88);
+  --lux-highlight: rgba(255, 255, 255, 0.04);
 }
 
 @theme inline {
@@ -12,15 +55,256 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate(-50%, 0) scale(1) rotate(0deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate(-48%, 1.5%) scale(1.04) rotate(2deg);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate(-52%, -0.5%) scale(1.01) rotate(-1deg);
+    opacity: 0.78;
+  }
+}
+
+@keyframes mesh-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+/* Cartes : pas d’effet « hover collé » sur écran tactile (pointer: coarse) */
+@media (pointer: coarse) {
+  .card-hover-touch-fix:hover {
+    transform: none !important;
+    border-color: var(--card-border) !important;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.55) inset,
+      0 12px 40px -12px rgba(15, 23, 42, 0.14) !important;
+  }
+  .card-hover-touch-fix:hover::before {
+    opacity: 0 !important;
+  }
+}
+@media (pointer: coarse) {
+  html.dark .card-hover-touch-fix:hover {
+    border-color: rgba(255, 255, 255, 0.07) !important;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.04) inset,
+      0 16px 48px -16px rgba(0, 0, 0, 0.55) !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .stat-card-touch-fix:hover {
+    transform: none !important;
+    border-color: var(--card-border) !important;
+    box-shadow: 0 8px 32px -8px rgba(15, 23, 42, 0.1) !important;
+  }
+}
+@media (pointer: coarse) {
+  html.dark .stat-card-touch-fix:hover {
+    box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.3) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "kern" 1, "liga" 1, "ss01" 1;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--accent-muted);
+  color: var(--foreground);
+}
+
+/* Fond — grille + halos + aurora animée */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.app-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(40, 32, 28, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(40, 32, 28, 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 95% 75% at 50% -10%, black 22%, transparent 78%);
+}
+
+.app-bg::after {
+  content: "";
+  position: absolute;
+  width: 160%;
+  height: 70%;
+  top: -25%;
+  left: -30%;
+  background:
+    radial-gradient(closest-side at 28% 38%, rgba(120, 28, 22, 0.1), transparent 58%),
+    radial-gradient(closest-side at 72% 22%, rgba(200, 175, 150, 0.08), transparent 52%),
+    radial-gradient(closest-side at 58% 78%, rgba(90, 40, 35, 0.06), transparent 48%);
+  filter: blur(56px);
+  animation: aurora-drift 36s ease-in-out infinite alternate;
+}
+
+.app-bg-aurora {
+  position: absolute;
+  width: min(100vw, 920px);
+  height: min(100vw, 920px);
+  top: -20%;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 42% 42%,
+    rgba(180, 45, 35, 0.08) 0%,
+    rgba(210, 180, 155, 0.06) 42%,
+    transparent 72%
+  );
+  filter: blur(80px);
+  animation: aurora-drift 40s ease-in-out infinite alternate;
+  opacity: 0.85;
+}
+
+html.dark .app-bg::before {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+}
+html.dark .app-bg::after {
+  background:
+    radial-gradient(closest-side at 30% 40%, rgba(160, 48, 40, 0.08), transparent 58%),
+    radial-gradient(closest-side at 75% 25%, rgba(80, 70, 95, 0.07), transparent 52%),
+    radial-gradient(closest-side at 60% 80%, rgba(45, 38, 52, 0.12), transparent 48%);
+}
+html.dark .app-bg-aurora {
+  background: radial-gradient(
+    circle at 42% 42%,
+    rgba(180, 55, 45, 0.07) 0%,
+    rgba(60, 52, 70, 0.08) 45%,
+    transparent 72%
+  );
+}
+
+/* Entrées de page fluides */
+.animate-page-in {
+  animation: fade-in-up 0.78s var(--ease-fluid) both;
+}
+
+.animate-fade-in-soft {
+  animation: fade-in 0.5s var(--ease-fluid) both;
+}
+
+/* Cartes — léger décalage en cascade (délais via nth-child dans le parent) */
+.stagger-children > * {
+  animation: fade-in-up 0.62s var(--ease-fluid) both;
+}
+.stagger-children > *:nth-child(1) {
+  animation-delay: 0.03s;
+}
+.stagger-children > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.stagger-children > *:nth-child(3) {
+  animation-delay: 0.13s;
+}
+.stagger-children > *:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.stagger-children > *:nth-child(5) {
+  animation-delay: 0.23s;
+}
+.stagger-children > *:nth-child(6) {
+  animation-delay: 0.28s;
+}
+.stagger-children > *:nth-child(7) {
+  animation-delay: 0.33s;
+}
+.stagger-children > *:nth-child(8) {
+  animation-delay: 0.38s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-children > * {
+    animation: none;
+  }
+  .animate-page-in,
+  .animate-fade-in-soft {
+    animation: none;
+  }
+}
+
+/* Page d'accueil marketing */
+.landing-hero-ray {
+  background: radial-gradient(ellipse 120% 90% at 50% -25%, rgba(246, 21, 0, 0.13), transparent 58%);
+}
+html.dark .landing-hero-ray {
+  background: radial-gradient(ellipse 120% 90% at 50% -25%, rgba(232, 74, 58, 0.18), transparent 58%);
 }
